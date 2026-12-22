@@ -521,3 +521,10 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 5.5rem)}
 .cancha-visor[open]{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;background:rgb(20 10 30/.93);display:flex;align-items:center;justify-content:center;padding:1rem}
 .cancha-visor img{max-width:100%;max-height:100%;border-radius:1rem}
 @media (max-height:900px){main.pantalla[class*=entrada-]{gap:.6rem}main.pantalla[class*=entrada-] svg.size-28{width:3.5rem;height:3.5rem}}
+.boton-importar{position:absolute;top:calc(env(safe-area-inset-top,0px) + .6rem);right:.75rem;z-index:5}
+.panel-importar[open]{display:flex;flex-direction:column;gap:.75rem;width:min(92vw,24rem);max-height:85dvh;overflow:auto;border:0;border-radius:1.25rem;padding:1rem;background:#f4ecff;color:#24162f}
+[data-tema=oscuro] .panel-importar[open]{background:#1f1430;color:#f3eaff}
+.panel-importar::backdrop{background:rgb(20 10 30/.6)}
+main.pantalla{position:relative}
+.panel-importar[open]{margin:auto}
+.panel-importar section:first-of-type p:not([role=status]){display:none}
