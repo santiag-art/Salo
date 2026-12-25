@@ -10,7 +10,7 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="icon" type="image/png" href="./favicon.png" />
     <title>Eterna</title>
-    <script>try{var c=JSON.parse(localStorage.getItem("colorTema"));if(c==="rosa"||c==="azul"){document.documentElement.dataset.color=c;document.querySelector("meta[name=theme-color]").content=c==="rosa"?"#C2478F":"#3F7FD0"}if(JSON.parse(localStorage.getItem("oscuro")))document.documentElement.dataset.tema="oscuro"}catch(e){}</script>
+    <script>try{var m={lila:"#7b4bb7",rosa:"#c2478f",azul:"#3f7fd0",menta:"#2f8f6b",turquesa:"#16828f",coral:"#cc5340",vino:"#9b2f55",dorado:"#94690f",grafito:"#596275"},c=JSON.parse(localStorage.getItem("colorTema"));if(m[c]){document.documentElement.dataset.color=c;document.querySelector("meta[name=theme-color]").content=m[c]}if(JSON.parse(localStorage.getItem("oscuro")))document.documentElement.dataset.tema="oscuro";document.documentElement.style.setProperty("--tinta-carta",JSON.parse(localStorage.getItem("letraColor"))||"#b0246a")}catch(e){}</script>
     <script type="module" crossorigin src="./index-voley5.js"></script>
     <link rel="stylesheet" crossorigin href="./index-voley5.css">
     <link rel="stylesheet" href="./diarioPersonal.css">
