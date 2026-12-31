@@ -1,5 +1,5 @@
 // Primero intenta la red (para recibir actualizaciones); sin internet usa la copia guardada.
-const CACHE = 'nosotros-v46'
+const CACHE = 'nosotros-v48'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) =>
   e.waitUntil(

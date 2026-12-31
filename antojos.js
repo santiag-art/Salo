@@ -18,22 +18,22 @@ const guardar = (a) => {
   window.dispatchEvent(new Event('antojos'))
 }
 const enCurso = new Set()
+// Diagnóstico: se ve tocando 5 veces el título de la sección.
+const anotar = (t) => { try { localStorage.setItem('antojosEstado', new Date().toLocaleString('es-CO') + ' · ' + t) } catch {} }
 async function enviar() {
   for (const a of cargar().filter((x) => !x.enviado && !x.cumplido)) {
     if (enCurso.has(a.id)) continue
     enCurso.add(a.id)
     try {
-      const res = await fetch('https://ntfy.sh/', {
-        method: 'POST',
-        body: JSON.stringify({
-          topic: CANAL,
-          title: 'Nuevo antojo 💜',
-          message: a.que + ' (' + NIVELES[a.nivel] + ')' + (a.nota ? '\n' + a.nota : ''),
-          priority: a.nivel === 2 ? 5 : 3,
-        }),
+      const datos = new URLSearchParams({
+        message: a.que + ' (' + NIVELES[a.nivel] + ')' + (a.nota ? '\n' + a.nota : ''),
+        title: 'Nuevo antojo 💜',
+        priority: a.nivel === 2 ? '5' : '3',
       })
+      const res = await fetch('https://ntfy.sh/' + CANAL + '/publish?' + datos, { cache: 'no-store' })
+      anotar(res.ok ? 'Enviado' : 'ntfy respondió ' + res.status)
       if (res.ok) guardar(cargar().map((x) => (x.id === a.id ? { ...x, enviado: true } : x)))
-    } catch {}
+    } catch (e) { anotar('Falló: ' + e.message) }
     enCurso.delete(a.id)
   }
 }
@@ -54,6 +54,7 @@ export default function Antojos() {
   const [que, setQue] = useState('')
   const [nota, setNota] = useState('')
   const [nivel, setNivel] = useState(0)
+  const [toques, setToques] = useState(0)
 
   useEffect(() => {
     const ver = () => setLista(cargar())
@@ -88,7 +89,9 @@ export default function Antojos() {
 
   return h('section', { className: 'flex flex-col gap-3' },
     h('form', { className: 'tarjeta flex flex-col gap-3', onSubmit: agregar },
-      h('h2', { className: 'etiqueta text-center' }, '¿Qué se te antoja hoy?'),
+      h('h2', { className: 'etiqueta text-center', onClick: () => setToques(toques + 1) }, '¿Qué se te antoja hoy?'),
+      toques >= 5 && h('p', { className: 'text-center text-sm', role: 'status' },
+        'v44. Pendientes: ' + lista.filter((a) => !a.enviado && !a.cumplido).length + '. ' + (localStorage.getItem('antojosEstado') || 'Sin intentos todavía')),
       h('div', { className: 'flex flex-wrap justify-center gap-2 text-acento' },
         RAPIDOS.map((r) => h('button', { key: r, type: 'button', 'aria-pressed': que === r, style: chip(que === r), onClick: () => setQue(r) }, r))),
       h('input', { style: campo, value: que, maxLength: 80, placeholder: 'Otra cosa…', 'aria-label': 'Tu antojo', onChange: (e) => setQue(e.target.value) }),
