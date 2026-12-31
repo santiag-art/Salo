@@ -84,6 +84,7 @@ export default function Antojos() {
       h('span', { className: 'font-bold', style: { overflowWrap: 'anywhere' } }, a.que),
       h('span', { className: 'text-sm opacity-70' }, a.cumplido ? 'Cumplido 💜 ' + fecha(a.cumplido) : NIVELES[a.nivel] + ', ' + fecha(a.id)),
       a.nota && h('span', { className: 'text-sm' }, a.nota),
+      !a.cumplido && h('a', { className: 'boton min-h-11 text-center', target: '_blank', rel: 'noreferrer', href: 'https://wa.me/?text=' + encodeURIComponent('Tengo un antojo 🥺: ' + a.que + ' (' + NIVELES[a.nivel] + ')' + (a.nota ? '\n' + a.nota : '')) }, 'Contárselo por WhatsApp 💬'),
       h('div', { className: 'flex justify-between gap-3' },
         h('button', { type: 'button', className: 'min-h-11 text-sm opacity-70', onClick: () => confirm('¿Quitar este antojo?') && borrar(a.id) }, 'Quitar'),
         !a.cumplido && h('button', { type: 'button', className: 'boton min-h-11', onClick: () => cumplir(a.id) }, 'Cumplido 💜')))
@@ -92,7 +93,7 @@ export default function Antojos() {
     h('form', { className: 'tarjeta flex flex-col gap-3', onSubmit: agregar },
       h('h2', { className: 'etiqueta text-center', onClick: () => setToques(toques + 1) }, '¿Qué se te antoja hoy?'),
       toques >= 5 && h('p', { className: 'text-center text-sm', role: 'status' },
-        'v45. Pendientes: ' + lista.filter((a) => !a.enviado && !a.cumplido).length + '. ' + (localStorage.getItem('antojosEstado') || 'Sin intentos todavía')),
+        'v46. Pendientes: ' + lista.filter((a) => !a.enviado && !a.cumplido).length + '. ' + (localStorage.getItem('antojosEstado') || 'Sin intentos todavía')),
       h('div', { className: 'flex flex-wrap justify-center gap-2 text-acento' },
         RAPIDOS.map((r) => h('button', { key: r, type: 'button', 'aria-pressed': que === r, style: chip(que === r), onClick: () => setQue(r) }, r))),
       h('input', { style: campo, value: que, maxLength: 80, placeholder: 'Otra cosa…', 'aria-label': 'Tu antojo', onChange: (e) => setQue(e.target.value) }),
@@ -100,7 +101,7 @@ export default function Antojos() {
         NIVELES.map((n, i) => h('button', { key: n, type: 'button', 'aria-pressed': nivel === i, style: chip(nivel === i), onClick: () => setNivel(i) }, n))),
       h('input', { style: campo, value: nota, maxLength: 200, placeholder: 'Una nota (opcional)', 'aria-label': 'Nota', onChange: (e) => setNota(e.target.value) }),
       h('button', { type: 'submit', className: 'boton min-h-11', disabled: !que.trim() }, 'Guardar antojo'),
-      h('p', { className: 'text-center text-sm opacity-70' }, 'Tus antojos le llegan a tu persona favorita 👀')),
+      h('p', { className: 'text-center text-sm opacity-70' }, 'Guárdalo y toca «WhatsApp» para que tu persona favorita se entere 👀')),
     lista.length === 0 && h('p', { className: 'text-center opacity-70' }, 'Aún no hay antojos. Elige el primero 💜'),
     lista.filter((a) => !a.cumplido).map(fila),
     lista.filter((a) => a.cumplido).map(fila))
