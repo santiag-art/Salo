@@ -563,3 +563,50 @@ main.pantalla{position:relative}
 .cal-fila-texto{flex:1;min-width:0;display:flex;flex-direction:column;font-size:.9rem}
 .cal-fila-texto small{opacity:.7}
 .cal-x{min-width:2.75rem;min-height:2.75rem;opacity:.7}
+
+.cap-cabeza{text-align:center;border-radius:1.6rem;padding:1.4rem 1rem;color:#fff;background:radial-gradient(circle at 85% 10%,#ec489955,transparent 50%),linear-gradient(140deg,#2a1650,#6a3ba5)}
+.cap-cabeza h2{font-family:'Dancing Script',cursive;font-size:2rem;font-weight:700}
+.cap-cabeza p{font-size:.85rem;opacity:.85}
+.cap-reloj{font-size:2rem;display:inline-block;animation:4s ease-in-out infinite flota}
+.cap-cuentas{display:flex;justify-content:center;gap:.5rem;margin-top:.8rem;font-size:.8rem;font-weight:700}
+.cap-cuentas span{background:#ffffff26;border-radius:99px;padding:.25rem .7rem}
+.cap{position:relative;border-radius:1.5rem;padding:2px;background:linear-gradient(135deg,#cdb4f6,#f4a9d0,#8d5fcf)}
+.cap-cuerpo{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;border-radius:1.4rem;padding:1rem;color:#fff;background:linear-gradient(135deg,#3b2166,#1b1030)}
+.cap-lista .cap-cuerpo{color:#3b1f66;background:linear-gradient(135deg,#fff7fd,#ece0ff)}
+.cap-sello{flex:none;display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;font-size:1.5rem;color:#fff;background:radial-gradient(circle at 35% 30%,#f4a9d0,#a33d7c);box-shadow:0 0 0 4px #f4a9d033,0 6px 14px #0006}
+.cap-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.cap-etiqueta{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.cap-nombre{font-weight:800;font-size:1.05rem;overflow-wrap:anywhere}
+.cap-fecha{font-size:.8rem;opacity:.8}
+.cap-barra{display:block;height:6px;margin-top:.35rem;border-radius:99px;background:#8d5fcf40;overflow:hidden}
+.cap-barra span{display:block;height:100%;background:linear-gradient(90deg,#b794e8,#f4a9d0)}
+.cap-dias{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1;min-width:2.6rem}
+.cap-dias b{font-size:1.5rem}.cap-dias small{font-size:.7rem;opacity:.75}
+.cap-borrar{position:absolute;top:-.5rem;right:-.3rem;width:2rem;height:2rem;border-radius:50%;background:#fff;color:#6a3ba5;font-weight:800;box-shadow:0 3px 8px #0004}
+.cap-nueva{border:2px dashed #b39ddb}
+.cap-chips{display:flex;gap:.5rem}
+.cap-chips button{flex:1;border:1.5px solid var(--acento-fuerte);border-radius:99px;padding:.45rem;font-weight:700;color:var(--acento-fuerte)}
+.cap-chips button.activo{background:var(--acento-fuerte);color:#fff}
+
+.sobre-ico{flex:none;display:grid;place-items:center;width:3.3rem;height:3.3rem;border-radius:1.1rem;font-size:1.6rem;box-shadow:0 6px 14px #0003,inset 0 0 0 2px #ffffff55}
+.rw{background-image:radial-gradient(circle at 50% 40%,#f4a9d044,transparent 65%)}
+.rw-svg{filter:drop-shadow(0 0 14px #c45a9566)}
+.rasca{border:2px solid #cdb4f6;position:relative}
+.rasca-ganada{border-color:#f4a9d0;box-shadow:0 0 22px #ec489966;animation:rascaPop .6s ease}
+@keyframes rascaPop{40%{transform:scale(1.04)}}
+.quiz-fin{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1.2rem .5rem;border-radius:1.5rem;color:#fff;background:radial-gradient(circle at 50% 0,#ec489966,transparent 60%),linear-gradient(140deg,#2a1650,#5b2f9e)}
+.quiz-medalla{display:grid;place-items:center;width:7rem;height:7rem;border-radius:50%;border:4px solid;background:#ffffff1f;font-size:4rem;margin:.6rem 0;animation:medalla .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes medalla{from{transform:scale(0) rotate(-180deg)}}
+.quiz-nombre{font-family:'Dancing Script',cursive;font-size:2rem;font-weight:700}
+.quiz-puntos{font-size:1.4rem;font-weight:800}
+.quiz-estrellas{display:flex;flex-wrap:wrap;justify-content:center;gap:.15rem;font-size:1.5rem;color:#ffffff40}
+.quiz-estrellas .si{color:#facc15;animation:estrella .4s both}
+@keyframes estrella{from{opacity:0;transform:scale(2)}}
+
+.carta-fecha{display:block;font-size:.75rem;opacity:.65;margin-top:.15rem}
+.te-amo{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;color:#fff;text-align:center;background:radial-gradient(circle at 50% 45%,#8d5fcfee,#1b1030f2 75%);animation:teAmo 2.6s ease both}
+.te-amo-corazon{font-size:5rem;animation:latido 1s ease-in-out 2}
+.te-amo-grande{font-family:'Dancing Script',cursive;font-weight:700;font-size:4.5rem;line-height:1.1;text-shadow:0 0 24px #f4a9d0}
+.te-amo-chico{font-size:1rem;opacity:.85}
+@keyframes teAmo{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}
+@keyframes latido{25%{transform:scale(1.25)}50%{transform:scale(1)}}
