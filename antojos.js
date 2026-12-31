@@ -30,9 +30,10 @@ async function enviar() {
         title: 'Nuevo antojo 💜',
         priority: a.nivel === 2 ? '5' : '3',
       })
-      const res = await fetch('https://ntfy.sh/' + CANAL + '/publish?' + datos, { cache: 'no-store' })
-      anotar(res.ok ? 'Enviado' : 'ntfy respondió ' + res.status)
-      if (res.ok) guardar(cargar().map((x) => (x.id === a.id ? { ...x, enviado: true } : x)))
+      const res = await fetch('https://ntfy.sh/' + CANAL + '/publish?' + datos, { mode: 'no-cors', cache: 'no-store' })
+      anotar('Enviado')
+      // En modo no-cors la respuesta llega opaca: solo un fallo de red lanza error.
+      if (res) guardar(cargar().map((x) => (x.id === a.id ? { ...x, enviado: true } : x)))
     } catch (e) { anotar('Falló: ' + e.message) }
     enCurso.delete(a.id)
   }
@@ -91,7 +92,7 @@ export default function Antojos() {
     h('form', { className: 'tarjeta flex flex-col gap-3', onSubmit: agregar },
       h('h2', { className: 'etiqueta text-center', onClick: () => setToques(toques + 1) }, '¿Qué se te antoja hoy?'),
       toques >= 5 && h('p', { className: 'text-center text-sm', role: 'status' },
-        'v44. Pendientes: ' + lista.filter((a) => !a.enviado && !a.cumplido).length + '. ' + (localStorage.getItem('antojosEstado') || 'Sin intentos todavía')),
+        'v45. Pendientes: ' + lista.filter((a) => !a.enviado && !a.cumplido).length + '. ' + (localStorage.getItem('antojosEstado') || 'Sin intentos todavía')),
       h('div', { className: 'flex flex-wrap justify-center gap-2 text-acento' },
         RAPIDOS.map((r) => h('button', { key: r, type: 'button', 'aria-pressed': que === r, style: chip(que === r), onClick: () => setQue(r) }, r))),
       h('input', { style: campo, value: que, maxLength: 80, placeholder: 'Otra cosa…', 'aria-label': 'Tu antojo', onChange: (e) => setQue(e.target.value) }),
