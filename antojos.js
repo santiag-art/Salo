@@ -1,7 +1,6 @@
-// Sección "Mis antojos": se guardan en el celular y se avisan por ntfy.
+// Sección "Mis antojos": se guardan en el celular y se cuentan por WhatsApp.
 import { x as getReact, confeti } from './index-voley5.js'
 
-const CANAL = 'eterna-antojos-ce2e76d59631cc97' // suscríbete a este nombre en la app ntfy
 const KEY = 'antojos'
 const R = getReact()
 const h = R.createElement
@@ -17,32 +16,6 @@ const guardar = (a) => {
   try { localStorage.setItem(KEY, JSON.stringify(a)) } catch {}
   window.dispatchEvent(new Event('antojos'))
 }
-const enCurso = new Set()
-// Diagnóstico: se ve tocando 5 veces el título de la sección.
-const anotar = (t) => { try { localStorage.setItem('antojosEstado', new Date().toLocaleString('es-CO') + ' · ' + t) } catch {} }
-async function enviar() {
-  for (const a of cargar().filter((x) => !x.enviado && !x.cumplido)) {
-    if (enCurso.has(a.id)) continue
-    enCurso.add(a.id)
-    try {
-      const datos = new URLSearchParams({
-        message: a.que + ' (' + NIVELES[a.nivel] + ')' + (a.nota ? '\n' + a.nota : ''),
-        title: 'Nuevo antojo 💜',
-        priority: a.nivel === 2 ? '5' : '3',
-      })
-      const res = await fetch('https://ntfy.sh/' + CANAL + '/publish?' + datos, { mode: 'no-cors', cache: 'no-store' })
-      anotar('Enviado')
-      // En modo no-cors la respuesta llega opaca: solo un fallo de red lanza error.
-      if (res) guardar(cargar().map((x) => (x.id === a.id ? { ...x, enviado: true } : x)))
-    } catch (e) { anotar('Falló: ' + e.message) }
-    enCurso.delete(a.id)
-  }
-}
-// Reintenta los pendientes al abrir la app, al volver a ella y al recuperar internet.
-enviar()
-window.addEventListener('online', enviar)
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') enviar() })
-
 const fecha = (t) => new Date(t).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })
 const chip = (activo) => ({
   minHeight: 44, padding: '0 14px', borderRadius: 999, fontWeight: 700,
@@ -55,16 +28,12 @@ export default function Antojos() {
   const [que, setQue] = useState('')
   const [nota, setNota] = useState('')
   const [nivel, setNivel] = useState(0)
-  const [toques, setToques] = useState(0)
 
   useEffect(() => {
     const ver = () => setLista(cargar())
     window.addEventListener('antojos', ver)
-    const reintento = setInterval(enviar, 30000)
-    enviar()
     return () => {
       window.removeEventListener('antojos', ver)
-      clearInterval(reintento)
     }
   }, [])
 
@@ -74,7 +43,6 @@ export default function Antojos() {
     guardar([{ id: Date.now(), que: que.trim(), nota: nota.trim(), nivel }, ...cargar()])
     setQue(''); setNota(''); setNivel(0)
     confeti(innerWidth / 2, innerHeight * 0.4)
-    enviar()
   }
   const cumplir = (id) => guardar(cargar().map((x) => (x.id === id ? { ...x, cumplido: Date.now() } : x)))
   const borrar = (id) => guardar(cargar().filter((x) => x.id !== id))
@@ -91,9 +59,7 @@ export default function Antojos() {
 
   return h('section', { className: 'flex flex-col gap-3' },
     h('form', { className: 'tarjeta flex flex-col gap-3', onSubmit: agregar },
-      h('h2', { className: 'etiqueta text-center', onClick: () => setToques(toques + 1) }, '¿Qué se te antoja hoy?'),
-      toques >= 5 && h('p', { className: 'text-center text-sm', role: 'status' },
-        'v46. Pendientes: ' + lista.filter((a) => !a.enviado && !a.cumplido).length + '. ' + (localStorage.getItem('antojosEstado') || 'Sin intentos todavía')),
+      h('h2', { className: 'etiqueta text-center' }, '¿Qué se te antoja hoy?'),
       h('div', { className: 'flex flex-wrap justify-center gap-2 text-acento' },
         RAPIDOS.map((r) => h('button', { key: r, type: 'button', 'aria-pressed': que === r, style: chip(que === r), onClick: () => setQue(r) }, r))),
       h('input', { style: campo, value: que, maxLength: 80, placeholder: 'Otra cosa…', 'aria-label': 'Tu antojo', onChange: (e) => setQue(e.target.value) }),
