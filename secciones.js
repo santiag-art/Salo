@@ -114,6 +114,7 @@ export function Jardin() {
     ...leer('buzon').filter((c) => c.de !== 'el' || (c.leido && (c.fecha ?? '') <= hoy())).map((c) => ({ texto: c.texto, de: 'Del buzón' })),
     ...leer('bolsasCartas').flatMap((b) => b.cartas.map((c) => ({ texto: c.texto, de: 'De la bolsa «' + b.nombre + '»' }))),
     ...leer('citas').filter((c) => c.hecha).map((c) => ({ texto: c.plan, de: 'Cita cumplida' })),
+    ...Object.values((() => { try { return JSON.parse(localStorage.getItem('misionesHechas')) || {} } catch { return {} } })()).map((texto) => ({ texto, de: 'Misión cumplida' })),
     ...leer('suenos').filter((s) => s.pasos.length && s.pasos.every((p) => p.hecho)).map((s) => ({ texto: s.titulo, de: 'Sueño cumplido' })),
   ]
   const ver = abierta === null ? null : flores[abierta]
