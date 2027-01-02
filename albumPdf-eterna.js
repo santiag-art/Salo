@@ -12,91 +12,96 @@ function corazon(doc,cx,cy,s,color){
   for(let i=1;i<P.length;i++){const q=P[i];segs.push([(q[0]-px)*s,(q[1]-py)*s,(q[2]-px)*s,(q[3]-py)*s,(q[4]-px)*s,(q[5]-py)*s]);px=q[4];py=q[5]}
   doc.setFillColor(color);doc.lines(segs,cx+P[0][0]*s,cy+P[0][1]*s,[1,1],"F",true);
 }
-function ponFoto(doc,src,x,y,w,h,fondo){
-  let p;try{p=doc.getImageProperties(src)}catch{return false}
-  const k=Math.min(w/p.width,h/p.height),iw=p.width*k,ih=p.height*k;
-  if(fondo){doc.setFillColor(fondo);doc.rect(x,y,w,h,"F")}
-  doc.addImage(src,p.fileType||"JPEG",x+(w-iw)/2,y+(h-ih)/2,iw,ih,undefined,"FAST");return true;
+const CREMA="#FFFBF6",TINTA="#3A2B45",GRIS="#8D7E99";
+function fondo(doc,C,CM){
+  doc.setFillColor(CREMA);doc.rect(0,0,210,297,"F");
+  doc.setDrawColor(CM);doc.setLineWidth(.5);doc.roundedRect(8,8,194,281,4,4,"S");
+  doc.setLineWidth(.15);doc.roundedRect(10.5,10.5,189,276,3,3,"S");
+  for(const[x,y]of[[16,17],[194,17],[16,281],[194,281]])corazon(doc,x,y,4.5,CM);
+}
+function adorno(doc,y,C,CM){
+  doc.setDrawColor(CM);doc.setLineWidth(.3);doc.line(72,y,99,y);doc.line(111,y,138,y);corazon(doc,105,y,5,C);
+}
+function velo(doc,op,f){doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:op}));f();doc.restoreGraphicsState()}
+// Foto completa (sin recortar) en un marco blanco con sombra y cinta.
+function polaroid(doc,src,cx,y,maxW,maxH,CM){
+  let p;try{p=doc.getImageProperties(src)}catch{return 0}
+  const k=Math.min(maxW/p.width,maxH/p.height),w=p.width*k,h=p.height*k,x=cx-w/2;
+  velo(doc,.12,()=>{doc.setFillColor("#3A2B45");doc.roundedRect(x-2.5,y-1.5,w+10,h+13,1,1,"F")});
+  doc.setFillColor("#ffffff");doc.rect(x-4,y-4,w+8,h+12,"F");
+  doc.addImage(src,p.fileType||"JPEG",x,y,w,h,undefined,"FAST");
+  velo(doc,.75,()=>{doc.setFillColor(CM);doc.rect(cx-15,y-7.5,30,7,"F")});
+  return h+8;
+}
+// Miniatura cuadrada, recortada al centro.
+function mini(doc,src,x,y,s){
+  let p;try{p=doc.getImageProperties(src)}catch{return}
+  doc.setFillColor("#ffffff");doc.setDrawColor("#E6DDEA");doc.setLineWidth(.2);doc.rect(x-2,y-2,s+4,s+4,"FD");
+  const k=s/Math.min(p.width,p.height),w=p.width*k,h=p.height*k;
+  doc.saveGraphicsState();doc.rect(x,y,s,s,null);doc.clip();doc.discardPath();
+  doc.addImage(src,p.fileType||"JPEG",x-(w-s)/2,y-(h-s)/2,w,h,undefined,"FAST");doc.restoreGraphicsState();
 }
 async function portada(doc,o,items,C,CL,CM){
-  doc.setFillColor(C);doc.rect(0,0,210,190,"F");
-  doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:.14}));doc.setFillColor("#ffffff");
-  doc.circle(185,25,55,"F");doc.circle(10,170,45,"F");doc.circle(105,-5,30,"F");doc.restoreGraphicsState();
-  doc.setTextColor("#ffffff");doc.setFont("times","bold");doc.setFontSize(40);
-  const tl=doc.splitTextToSize(limpia(o.titulo)||"Nuestro album",170).slice(0,2),dos=tl.length>1;if(dos)doc.setFontSize(32);
-  doc.text(tl,105,dos?32:40,{align:"center",lineHeightFactor:1.1});const yb=dos?58:56;
-  doc.setFont("helvetica","normal");doc.setFontSize(12);
-  doc.text(limpia(`Para ${o.nombre}, con todo mi amor`),105,yb,{align:"center"});
-  corazon(doc,105,yb+10,9,"#F4A9D0");
-  // marco tipo polaroid
-  doc.setFillColor("#e6dfee");doc.roundedRect(47,84,120,112,2,2,"F");
-  doc.setFillColor("#ffffff");doc.roundedRect(45,80,120,112,2,2,"F");
-  const conFoto=[...items].reverse().find(r=>r.fav&&(r.fotos?.[0]||r.foto))||[...items].reverse().find(r=>r.fotos?.[0]||r.foto);
-  let ok=false;
-  if(conFoto){try{const src=await o.reducir(conFoto.fotos?.[0]||conFoto.foto,1000);ok=ponFoto(doc,src,50,85,110,90,CL)}catch{}}
-  if(!ok){doc.setFillColor(CL);doc.rect(50,85,110,90,"F");corazon(doc,105,128,46,CM)}
-  doc.setTextColor(C);doc.setFont("times","italic");doc.setFontSize(13);
-  doc.text(limpia(`Desde el ${corta(o.inicio)}`),105,184,{align:"center"});
-  // pie de la portada
-  doc.setFont("helvetica","bold");doc.setFontSize(24);doc.setTextColor(C);
-  doc.text(`${o.dias} d\xEDas juntos`,105,226,{align:"center"});
-  doc.setFont("helvetica","normal");doc.setFontSize(11);doc.setTextColor("#2A1A35");
-  doc.text(`${items.length} ${items.length===1?"recuerdo":"recuerdos"} guardados`,105,236,{align:"center"});
-  corazon(doc,105,252,10,CM);
-  doc.setFontSize(8);doc.setTextColor("#a090b0");
-  doc.text(limpia(`Creado el ${corta(o.hoy)}`),105,285,{align:"center"});
+  doc.setFillColor(C);doc.rect(0,0,210,297,"F");
+  velo(doc,.12,()=>{doc.setFillColor("#ffffff");doc.circle(190,20,50,"F");doc.circle(12,280,55,"F")});
+  doc.setFillColor(CREMA);doc.roundedRect(14,14,182,269,6,6,"F");
+  doc.setDrawColor(CM);doc.setLineWidth(.3);doc.roundedRect(18,18,174,261,4,4,"S");
+  doc.setTextColor(GRIS);doc.setFont("helvetica","normal");doc.setFontSize(10);
+  doc.text("NUESTRA HISTORIA",105,33,{align:"center",charSpace:0});
+  doc.setTextColor(C);doc.setFont("times","bolditalic");doc.setFontSize(36);
+  let tl=doc.splitTextToSize(limpia(o.titulo)||"Nuestro album",160).slice(0,2);
+  doc.text(tl,105,49,{align:"center"});
+  const y=49+(tl.length-1)*13+9;adorno(doc,y,C,CM);
+  const con=[...items].reverse().find(r=>r.fav&&(r.fotos?.[0]||r.foto))||[...items].reverse().find(r=>r.fotos?.[0]||r.foto);
+  let alto=0;
+  if(con){try{alto=polaroid(doc,await o.reducir(con.fotos?.[0]||con.foto,1200),105,y+18,140,128,CM)}catch{}}
+  if(!alto)corazon(doc,105,y+80,80,CM);
+  doc.setTextColor(TINTA);doc.setFont("times","italic");doc.setFontSize(15);
+  doc.text(limpia(`Para ${o.nombre}, con todo mi amor`),105,236,{align:"center"});
+  doc.setFont("times","bold");doc.setFontSize(24);doc.setTextColor(C);doc.text(`${o.dias} d\xEDas juntos`,105,251,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(GRIS);
+  doc.text(limpia(`Desde el ${corta(o.inicio)}  \xB7  ${items.length} ${items.length===1?"recuerdo":"recuerdos"}`),105,262,{align:"center"});
 }
-async function bloque(doc,r,y0,o,C,CL,CM){
-  const X=16,W=178,H=128;
-  doc.setFillColor("#ffffff");doc.setDrawColor(CM);doc.setLineWidth(.3);doc.roundedRect(X,y0,W,H,3,3,"FD");
+async function pagina(doc,r,o,C,CL,CM){
+  doc.addPage();fondo(doc,C,CM);
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(GRIS);
+  doc.text(limpia(larga(r.fecha)),105,25,{align:"center"});
+  doc.setFont("times","bolditalic");doc.setFontSize(24);doc.setTextColor(C);
+  const tl=doc.splitTextToSize(limpia(r.titulo),160).slice(0,2);doc.text(tl,105,37,{align:"center"});
+  let y=37+(tl.length-1)*9+7;adorno(doc,y,C,CM);y+=13;
   const fotos=r.fotos?.length?r.fotos:(r.foto?[r.foto]:[]);
-  let main=null;if(fotos[0]){try{main=await o.reducir(fotos[0],900)}catch{}}
-  let thumbs=[];
-  if(main)for(const f of fotos.slice(1,5)){try{thumbs.push(await o.reducir(f,260))}catch{}}
-  let ty;
-  if(main){
-    const ph=thumbs.length?58:74;
-    if(!ponFoto(doc,main,X+5,y0+5,W-10,ph,CL)){doc.setFillColor(CL);doc.rect(X+5,y0+5,W-10,ph,"F")}
-    ty=y0+5+ph;
-    if(thumbs.length){let x=X+5;const ty2=ty+3;for(const t of thumbs){ponFoto(doc,t,x,ty2,30,20,CL);x+=33}ty=ty2+20}
-  }else{
-    doc.setFillColor(CL);doc.roundedRect(X+5,y0+5,W-10,34,2,2,"F");corazon(doc,X+W/2,y0+22,22,CM);ty=y0+39;
-  }
-  let y=ty+8;
-  doc.setFont("times","bold");doc.setFontSize(15);doc.setTextColor(C);
-  const tl=doc.splitTextToSize(limpia(r.titulo),W-10).slice(0,2);doc.text(tl,X+5,y);y+=tl.length*6.2;
-  doc.setFont("helvetica","italic");doc.setFontSize(9);doc.setTextColor("#7a6a88");doc.text(limpia(larga(r.fecha)),X+5,y);y+=5;
-  const meta=[...(r.etiquetas||[]).map(k=>o.etiquetas?.[k]).filter(Boolean),r.lugar?.nombre].filter(Boolean).join("  -  ");
-  if(meta){doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(C);doc.text(limpia(meta),X+5,y);y+=5}
   const nota=limpia(r.nota);
-  if(nota){
-    doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor("#2A1A35");
-    let ls=doc.splitTextToSize(nota,W-10);const cab=Math.max(1,Math.floor((y0+H-4-y)/4.3));
-    if(ls.length>cab){ls=ls.slice(0,cab);ls[cab-1]=ls[cab-1].replace(/\s*\S*$/,"")+"..."}
-    doc.text(ls,X+5,y+1);
+  if(fotos[0]){
+    try{const alto=polaroid(doc,await o.reducir(fotos[0],1200),105,y,150,nota?122:160,CM);if(alto)y+=alto+6}catch{}
+    const extra=fotos.slice(1,5);let x=105-(extra.length*38-6)/2;
+    for(const f of extra){try{mini(doc,await o.reducir(f,400),x,y,32)}catch{}x+=38}
+    if(extra.length)y+=42;
   }
+  const meta=[...(r.etiquetas||[]).map(k=>o.etiquetas?.[k]).filter(Boolean),r.lugar?.nombre].filter(Boolean).join("  \xB7  ");
+  if(meta){doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(C);doc.text(limpia(meta),105,y+2,{align:"center"});y+=9}
+  if(nota){
+    const letra=()=>{doc.setFont("times","italic");doc.setFontSize(13);doc.setTextColor(TINTA)};letra();
+    for(const l of doc.splitTextToSize(nota,156)){
+      if(y>272){doc.addPage();fondo(doc,C,CM);letra();y=32}
+      doc.text(l,105,y+4,{align:"center"});y+=6.4;
+    }
+  }else if(!fotos[0])corazon(doc,105,y+60,55,CL);
 }
 async function crearAlbum(lista,o){
   const{jsPDF:J}=await precarga(async()=>{const{jsPDF:e}=await import("./jspdf.es.min-C7jvmPEA.js");return{jsPDF:e}},__vite__mapDeps([0,1,2]),import.meta.url);
   const doc=new J({unit:"mm",format:"a4"});
-  const C=o.color||"#7B4BB7",CL=mezcla(C,.88),CM=mezcla(C,.6);
+  const C=o.color||"#7B4BB7",CL=mezcla(C,.82),CM=mezcla(C,.6);
   doc.setProperties({title:limpia(o.titulo)||"Nuestro album"});
   const items=[...lista].sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.id-b.id);
   await portada(doc,o,items,C,CL,CM);
-  for(let i=0;i<items.length;i+=2){
-    doc.addPage();doc.setFillColor("#ffffff");doc.rect(0,0,210,297,"F");
-    await bloque(doc,items[i],16,o,C,CL,CM);
-    if(items[i+1])await bloque(doc,items[i+1],153,o,C,CL,CM);
-    o.progreso?.(Math.min(i+2,items.length),items.length);
-  }
-  doc.addPage();doc.setFillColor("#ffffff");doc.rect(0,0,210,297,"F");
-  corazon(doc,105,120,40,CM);
-  doc.setFont("times","italic");doc.setFontSize(34);doc.setTextColor(C);doc.text("Continuar\xE1...",105,170,{align:"center"});
-  doc.setFont("helvetica","normal");doc.setFontSize(11);doc.setTextColor("#7a6a88");
-  doc.text("Lo mejor todav\xEDa est\xE1 por escribirse.",105,182,{align:"center"});
+  for(let i=0;i<items.length;i++){await pagina(doc,items[i],o,C,CL,CM);o.progreso?.(i+1,items.length)}
+  doc.addPage();fondo(doc,C,CM);
+  corazon(doc,105,125,48,CM);corazon(doc,105,125,26,C);
+  doc.setFont("times","bolditalic");doc.setFontSize(34);doc.setTextColor(C);doc.text("Continuar\xE1...",105,178,{align:"center"});
+  doc.setFont("times","italic");doc.setFontSize(13);doc.setTextColor(GRIS);
+  doc.text("Lo mejor todav\xEDa est\xE1 por escribirse.",105,190,{align:"center"});
   const n=doc.getNumberOfPages();
-  for(let p=2;p<=n;p++){doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor("#a090b0");
-    if(p<n)doc.text(limpia(o.titulo),16,10);doc.text(`- ${p-1} -`,105,291,{align:"center"})}
+  for(let p=2;p<n;p++){doc.setPage(p);doc.setFont("times","italic");doc.setFontSize(10);doc.setTextColor(GRIS);doc.text(`${p-1}`,105,282,{align:"center"})}
   return doc.output("blob");
 }
 export{crearAlbum};

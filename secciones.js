@@ -1,5 +1,6 @@
 // Jardín, Pasaporte de citas y Nuestros sueños.
 import { x as getReact, confeti } from './index-voley5.js'
+import { Ritual, Laminas } from './juegos.js'
 
 const R = getReact()
 const h = R.createElement
@@ -11,9 +12,16 @@ const Portada = ({ icono, titulo, ayuda, children }) => h('div', { className: 'f
   h('h2', { className: 'font-bold', style: { fontSize: '1.25rem' } }, titulo),
   h('p', { className: 'text-sm' }, ayuda), children)
 const Vacio = (texto) => h('p', { className: 'text-center text-sm opacity-70', style: { padding: 20, border: '2px dashed rgba(139,92,246,.45)', borderRadius: 18 } }, texto)
-const Filtro = (opciones, actual, cambiar) => h('div', { className: 'flex justify-center gap-2', role: 'group' },
+const Filtro = (opciones, actual, cambiar) => h('div', { className: 'flex flex-wrap justify-center gap-2', role: 'group' },
   opciones.map((o, i) => h('button', { key: o, type: 'button', 'aria-pressed': actual === i, onClick: () => cambiar(i), className: actual === i ? 'boton min-h-11' : 'min-h-11 px-4 font-bold opacity-60' }, o)))
-const leer = (k) => { try { const a = JSON.parse(localStorage.getItem(k)); return Array.isArray(a) ? a : [] } catch { return [] } }
+const leer = (k) => {
+  try {
+    const a = JSON.parse(localStorage.getItem(k))
+    if (!Array.isArray(a)) return []
+    // Los sueños anotados antes en Listas no tienen título ni pasos: se completan para que no fallen.
+    return k === 'suenos' ? a.map((s) => ({ ...s, titulo: s.titulo || s.texto || 'Sueño', pasos: Array.isArray(s.pasos) ? s.pasos : [] })) : a
+  } catch { return [] }
+}
 const hoy = () => new Date().toLocaleDateString('en-CA')
 const bonita = (f) => (f ? f.split('-').reverse().join('/') : '')
 const campo = { width: '100%', minHeight: 44, padding: '8px 12px', borderRadius: 12, border: '1px solid currentColor', background: 'transparent', color: 'inherit', fontSize: 16 }
@@ -365,8 +373,8 @@ export function Libro() {
   const paginas = [
     ...leer('citas').filter((c) => c.hecha).map((c) => ({ icono: '🎟️', tipo: 'Una cita', fecha: c.fecha, texto: c.plan, foto: c.foto })),
     ...leer('temporada').filter((p) => p.nuestros !== undefined).map((p) => ({ icono: '🏐', tipo: 'En la cancha', fecha: p.fecha, texto: 'vs. ' + p.rival + ': ' + p.nuestros + ' - ' + p.suyos, foto: p.foto })),
-    ...leer('pelis').filter((p) => p.vista).map((p) => ({ icono: '🍿', tipo: 'Vimos juntos', fecha: p.vista, texto: p.titulo })),
-    ...leer('suenos').map((s) => ({ icono: '✨', tipo: 'Un sueño', fecha: new Date(s.id).toLocaleDateString('en-CA'), texto: s.titulo, foto: s.foto })),
+    ...leer('peliculas').filter((p) => p.hecho).map((p) => ({ icono: '🍿', tipo: 'Vimos juntos', fecha: p.fechaHecho, texto: p.texto })),
+    ...leer('suenos').map((s) => ({ icono: '✨', tipo: 'Un sueño', fecha: isNaN(new Date(s.id)) ? s.fechaHecho || '' : new Date(s.id).toLocaleDateString('en-CA'), texto: s.titulo, foto: s.foto })),
     ...leer('estanteFrascos').map((f) => ({ icono: '🫙', tipo: 'Frasco «' + f.nombre + '»', fecha: f.fecha, texto: f.papeles.map((p) => '· ' + p.texto).join('\n') })),
     ...leer('bolsasCartas').flatMap((b) => b.cartas.map((c) => ({ icono: '💌', tipo: 'Una carta', fecha: c.fecha, texto: c.texto }))),
   ].sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''))
@@ -374,21 +382,25 @@ export function Libro() {
 }
 
 // ---------- Diario: "Mi diario" o "Mi libro de vóley" ----------
-function LibroVoley() {
-  const [vista, setVista] = useState(0)
+function LibroVoley({ leyendo }) {
   const paginas = leer('temporada').filter((p) => p.nuestros !== undefined)
     .sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''))
     .map((p) => ({ icono: p.nuestros > p.suyos ? '🏆' : '🏐', tipo: 'vs. ' + p.rival, fecha: p.fecha, foto: p.foto,
       texto: [p.nuestros + ' - ' + p.suyos + (p.animo ? ' ' + p.animo : ''), ...(p.logros || []).map((l) => '🏅 ' + l)].join('\n') }))
-  return h('div', { className: 'flex flex-col gap-3' },
-    Filtro(['Anotar partidos', 'Leer mi libro'], vista, setVista),
-    vista === 0 ? h(Temporada) : h(Hojas, { paginas, icono: '🏐', titulo: 'Mi libro de vóley', vacio: 'Cuando anotes un resultado, aquí nacerá su página.' }))
+  return leyendo ? h(Hojas, { paginas, icono: '🏐', titulo: 'Mi libro de vóley', vacio: 'Cuando anotes un resultado, aquí nacerá su página.' }) : h(Temporada)
 }
 
-export function DiarioConVoley({ Diario, hoy }) {
+function MiVoley({ Voley, hoy }) {
+  const [vista, setVista] = useState(0)
+  return h('div', { className: 'flex flex-col gap-3' },
+    Filtro(['Mi vóley', 'Anotar partidos', 'Leer mi libro', 'Ritual', 'Láminas'], vista, setVista),
+    vista === 4 ? h(Laminas) : vista === 3 ? h(Ritual) : vista === 0 ? h(Voley, { hoy }) : h(LibroVoley, { leyendo: vista === 2 }))
+}
+
+export function DiarioConVoley({ Diario, Voley, hoy }) {
   const [cual, setCual] = useState(0)
   return h('div', { className: 'flex flex-col gap-3' },
     h('div', { role: 'group', 'aria-label': 'Elegir libro', style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } },
-      [['📔', 'Mi diario'], ['🏐', 'Mi libro de vóley']].map(([i, t], k) => h('button', { key: t, type: 'button', 'aria-pressed': cual === k, onClick: () => setCual(k), className: 'font-bold', style: { minHeight: 64, borderRadius: '6px 16px 16px 6px', borderLeft: '8px solid #4c2a80', background: cual === k ? 'linear-gradient(135deg,#7b4bb7,#c0397b)' : 'rgba(139,92,246,.14)', color: cual === k ? '#fff' : 'inherit' } }, i + ' ' + t))),
-    cual === 0 ? h(Diario, { hoy }) : h(LibroVoley))
+      [['📔', 'Mi diario'], ['🏐', 'Vóley']].map(([i, t], k) => h('button', { key: t, type: 'button', 'aria-pressed': cual === k, onClick: () => setCual(k), className: 'font-bold', style: { minHeight: 64, borderRadius: '6px 16px 16px 6px', borderLeft: '8px solid #4c2a80', background: cual === k ? 'linear-gradient(135deg,#7b4bb7,#c0397b)' : 'rgba(139,92,246,.14)', color: cual === k ? '#fff' : 'inherit' } }, i + ' ' + t))),
+    cual === 0 ? h(Diario, { hoy }) : h(MiVoley, { Voley, hoy }))
 }
